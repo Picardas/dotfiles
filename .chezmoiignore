@@ -1,0 +1,75 @@
+# Unused / Kept for reference
+.config/nvim
+.config/helix
+.config/zed
+AppData/**
+
+# Windows-only files (Ignore on macOS / Linux)
+{{ if ne .chezmoi.os "windows" -}}
+.config/powershell/**
+{{- end }}
+
+# macOS-only files (Ignore on Linux / Windows)
+{{ if ne .chezmoi.os "darwin" -}}
+.config/zsh/**
+.zshenv
+Library/**
+load-1password-ssh-agent.sh
+{{- end }}
+
+# Linux-only Bash configs (Ignore on Windows / macOS)
+{{ if ne .chezmoi.os "linux" -}}
+.bashrc
+.bash_profile
+.profile
+.config/readline/**
+.config/bash/**
+{{- end }}
+
+# Linux distro specifics
+{{ if eq .chezmoi.os "linux" -}}
+{{   if eq (get .chezmoi.osRelease "id") "fedora" -}}
+.profile
+{{   else -}}
+.bash_profile
+{{   end -}}
+{{- end }}
+
+# WSL (SSH agent routed through Windows)
+{{ if .wsl -}}
+.ssh/config
+.ssh/config.d/github.conf
+.ssh/id_rsa_home.pub
+.ssh/id_rsa_github.pub
+.ssh/id_rsa_git.pub
+{{- end }}
+
+# 1Password SSH hosts (skip where 1Password CLI isn't used)
+{{ if or .wsl .container_machine .mac_vm -}}
+.ssh/config.d/hosts.conf
+{{- end }}
+
+# Container machines / macOS VMs only (use local GitHub key instead of 1Password agent)
+{{ if or .container_machine .mac_vm -}}
+.ssh/id_rsa_home.pub
+.ssh/id_rsa_github.pub
+.ssh/id_rsa_git.pub
+{{- end }}
+
+{{ if .container_machine -}}
+.ssh/allowed_signers
+{{- end }}
+
+# macOS host only (runs 1Password and UTM)
+{{ if or (ne .chezmoi.os "darwin") .mac_vm -}}
+.ssh/config.d/dev.conf
+.ssh/config.d/ubuntu.conf
+Library/LaunchAgents/local.vm-ssh-agent.plist
+load-vm-ssh-agent.sh
+{{- end }}
+
+# macOS VM only
+{{ if not .mac_vm -}}
+.config/git/ssh-sign
+prepare-vm-ssh-agent.sh
+{{- end }}

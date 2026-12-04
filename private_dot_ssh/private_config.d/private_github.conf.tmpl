@@ -1,0 +1,10 @@
+Host github.com
+	User git
+{{- if or .container_machine .mac_vm }}
+	IdentityFile ~/.ssh/id_rsa_github
+	IdentitiesOnly yes
+	IdentityAgent none
+{{- else }}
+	IdentityFile ~/.ssh/id_rsa_github.pub
+	IdentitiesOnly yes
+{{- end }}

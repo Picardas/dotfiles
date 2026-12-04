@@ -1,0 +1,15 @@
+#!/bin/sh
+# local.vm-ssh-agent: {{ include "private_Library/LaunchAgents/local.vm-ssh-agent.plist" | sha256sum }}
+set -eu
+domain="gui/$(id -u)"
+label="local.vm-ssh-agent"
+plist="$HOME/Library/LaunchAgents/$label.plist"
+[ -f "$plist" ] || exit 0
+launchctl print "$domain" >/dev/null 2>&1 || exit 0
+launchctl bootout "$domain/$label" 2>/dev/null || true
+i=0
+while launchctl print "$domain/$label" >/dev/null 2>&1 && [ "$i" -lt 25 ]; do
+	sleep 0.2
+	i=$((i + 1))
+done
+launchctl bootstrap "$domain" "$plist"

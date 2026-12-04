@@ -1,0 +1,5 @@
+{{- if lookPath "op" -}}
+{{ onepasswordRead "op://Personal/SSH Allowed Signers/notesPlain" }}
+{{ else if and .wsl (lookPath "op.exe") -}}
+{{ output "op.exe" "read" "op://Personal/SSH Allowed Signers/notesPlain" | trim }}
+{{ end -}}

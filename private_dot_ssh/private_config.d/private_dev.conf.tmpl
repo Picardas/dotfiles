@@ -1,0 +1,16 @@
+Host vm-ssh-agent
+	SessionType none
+	RemoteForward /Users/dev/.1password/agent.sock {{ .ssh_agent_sock | quote }}
+	ExitOnForwardFailure yes
+	ServerAliveInterval 15
+	ServerAliveCountMax 2
+	BatchMode yes
+	ConnectTimeout 5
+
+Host dev vm-ssh-agent
+	HostName dev-vm.local
+	User dev
+	HostKeyAlias dev-vm.machine
+	IdentityFile ~/.ssh/id_rsa_dev
+	IdentitiesOnly yes
+	IdentityAgent none

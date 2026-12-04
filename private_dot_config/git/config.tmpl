@@ -1,0 +1,55 @@
+[user]
+	name = Picardas
+	email = 167648023+Picardas@users.noreply.github.com
+{{- if lookPath "op" }}
+	signingkey = key::{{ onepasswordRead "op://Personal/Git Signing Key/public key" }}
+{{- else if and .wsl (lookPath "op.exe") }}
+	signingkey = key::{{ output "op.exe" "read" "op://Personal/Git Signing Key/public key" | trim }}
+{{- else if .container_machine }}
+	signingkey = /Users/{{ .chezmoi.username }}/.ssh/id_rsa_git.pub
+{{- end }}
+
+[core]
+	autocrlf = {{ .git_autocrlf }}
+	excludesfile = {{ joinPath .chezmoi.homeDir ".config" "git" "global_ignore" | quote }}
+	{{- if .wsl }}
+	sshCommand = ssh.exe
+	{{- end }}
+	{{- if eq .chezmoi.os "windows" }}
+	editor = edit.exe
+	{{- end }}
+
+[init]
+	defaultBranch = main
+
+{{- if .git_cred_prog }}
+[credential]
+	helper = {{ .git_cred_prog | quote }}
+	{{- if .git_cred_store }}
+	credentialStore = {{ .git_cred_store | quote }}
+	{{- end }}
+{{- end }}
+
+{{- if or .container_machine .mac_vm }}
+[url "git@github.com:"]
+	insteadOf = https://github.com/
+{{- end }}
+
+[commit]
+	gpgSign = true
+
+[tag]
+	gpgSign = true
+
+[gpg]
+	format = ssh
+
+[gpg "ssh"]
+	{{- if .git_ssh_prog }}
+	program = {{ .git_ssh_prog | quote }}
+	{{- end }}
+	{{- if .container_machine }}
+	allowedSignersFile = {{ printf "/Users/%s/.ssh/allowed_signers" .chezmoi.username | quote }}
+	{{- else }}
+	allowedSignersFile = {{ joinPath .chezmoi.homeDir ".ssh" "allowed_signers" | quote }}
+	{{- end }}
