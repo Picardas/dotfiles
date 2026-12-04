@@ -1,6 +1,7 @@
 Include ~/.ssh/config.d/*.conf
-{{ if .ssh_agent_sock -}}
 Host *
+	KexAlgorithms ecdh-sha2-nistp384
+{{- if .ssh_agent_sock }}
 	IdentityAgent {{ .ssh_agent_sock | quote }}
 {{- if not (or .container_machine .mac_vm) }}
 	IdentityFile ~/.ssh/id_rsa_home.pub
